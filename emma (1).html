@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>emma</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Bebas+Neue&family=Permanent+Marker&display=swap');
+
+  :root{
+    --ink:#0d0d0f;
+    --paper:#efe8dc;
+    --hotpink:#ff2d78;
+    --straw:#e0243f;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Cairo', sans-serif;
+    position:relative;
+    min-height:100dvh;
+  }
+
+
+  .bg-checker{
+    position:fixed; inset:0; z-index:0;
+    background-image:
+      linear-gradient(45deg, #1a1a1c 25%, transparent 25%),
+      linear-gradient(-45deg, #1a1a1c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1a1a1c 75%),
+      linear-gradient(-45deg, transparent 75%, #1a1a1c 75%);
+    background-size:60px 60px;
+    background-position:0 0, 0 30px, 30px -30px, -30px 0px;
+    opacity:0; animation:checkerIn 0.5s ease 0.75s forwards;
+  }
+  @keyframes checkerIn{ to{ opacity:0.3; } }
+  .bg-spotlight{
+    position:fixed; inset:0; z-index:0; opacity:0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 30%, rgba(255,45,120,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 15% 85%, rgba(224,36,63,0.13) 0%, transparent 55%);
+    animation:spotIn 0.6s ease 0.75s forwards, drift 12s ease-in-out 1.35s infinite alternate;
+  }
+  @keyframes spotIn{ to{ opacity:1; } }
+  @keyframes drift{ from{ transform:scale(1);} to{ transform:scale(1.08);} }
+  .bg-noise{
+    position:fixed; inset:0; z-index:1; opacity:0.05; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  
+  #intro{
+    position:relative; z-index:4;
+    min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:2rem 1.4rem; text-align:center;
+    transition:opacity 0.5s ease;
+  }
+  #intro.fade-out{ opacity:0; pointer-events:none; }
+
+  .flash{
+    position:fixed; inset:0; z-index:10; background:var(--paper);
+    animation:strobe 0.75s steps(1,end) forwards; pointer-events:none;
+  }
+  @keyframes strobe{
+    0%{ opacity:1; }
+    12%{ opacity:0; }
+    22%{ opacity:1; }
+    34%{ opacity:0; }
+    46%{ opacity:1; }
+    60%{ opacity:0; }
+    100%{ opacity:0; }
+  }
+  #intro{ animation:stageShake 0.5s ease 0.55s; }
+  @keyframes stageShake{
+    0%,100%{ transform:translate(0,0); }
+    20%{ transform:translate(-6px,2px); }
+    40%{ transform:translate(5px,-2px); }
+    60%{ transform:translate(-4px,1px); }
+    80%{ transform:translate(3px,-1px); }
+  }
+
+  .eyebrow{ font-family:'Bebas Neue'; letter-spacing:4px; font-size:0.85rem; color:var(--straw); margin-bottom:0.6rem; }
+  h1{
+    font-family:'Bebas Neue'; font-size:clamp(3.2rem,17vw,6rem); letter-spacing:2px; line-height:0.9;
+    margin-bottom:1.8rem; position:relative;
+    animation:slamIn 0.6s cubic-bezier(.17,.89,.32,1.28) 0.15s both;
+  }
+  @keyframes slamIn{
+    0%{ transform:scale(1.9) rotate(-5deg); }
+    55%{ transform:scale(0.95) rotate(1deg); }
+    78%{ transform:scale(1.04) rotate(-0.5deg); }
+    100%{ transform:scale(1) rotate(0deg); }
+  }
+  .eyebrow{ opacity:0; animation:riseIn 0.6s ease 0.05s forwards; }
+  .btn-row{ opacity:0; animation:riseIn 0.6s ease 0.75s forwards; }
+  @keyframes riseIn{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:translateY(0);} }
+  h1 .glitch{ position:relative; display:inline-block; animation:glitchTitle 6s ease-in-out infinite; }
+  h1 .glitch::before, h1 .glitch::after{ content:"روڤان"; position:absolute; inset:0; }
+  h1 .glitch::before{ color:var(--hotpink); left:3px; animation:glitch1 4.5s infinite; }
+  h1 .glitch::after{ color:#3fd0ff; left:-3px; animation:glitch2 5.5s infinite; }
+  @keyframes glitch1{
+    0%,92%,100%{ clip-path:inset(0 0 0 0); transform:translate(0,0); opacity:0; }
+    93%{ clip-path:inset(10% 0 60% 0); transform:translate(-2px,1px); opacity:0.8; }
+    95%{ clip-path:inset(60% 0 5% 0); transform:translate(2px,-1px); opacity:0.8; }
+    97%{ opacity:0; }
+  }
+  @keyframes glitch2{
+    0%,90%,100%{ clip-path:inset(0 0 0 0); transform:translate(0,0); opacity:0; }
+    91%{ clip-path:inset(70% 0 5% 0); transform:translate(2px,0); opacity:0.7; }
+    94%{ clip-path:inset(5% 0 70% 0); transform:translate(-2px,0); opacity:0.7; }
+    96%{ opacity:0; }
+  }
+
+  .btn-row{ display:flex; gap:1rem; }
+  button.btn{
+    font-family:'Cairo'; font-weight:800; font-size:1rem; padding:0.85rem 1.9rem;
+    border:3px solid var(--paper); background:transparent; color:var(--paper); cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  button.btn:hover{ transform:translateY(-3px); box-shadow:5px 5px 0 var(--hotpink); }
+  button.btn:active{ transform:translateY(0); box-shadow:2px 2px 0 var(--hotpink); }
+  button.btn:focus-visible{ outline:3px solid var(--hotpink); outline-offset:3px; }
+  .btn-continue{ background:var(--hotpink); border-color:var(--hotpink); color:var(--ink); }
+  .btn-continue:hover{ background:#ff5590; }
+  .btn-cancel{ opacity:0.75; }
+  .btn-cancel:hover{ opacity:1; }
+
+  
+  .modal-backdrop{
+    position:fixed; inset:0; z-index:20;
+    background:rgba(0,0,0,0.75);
+    display:flex; align-items:center; justify-content:center; padding:1.4rem;
+    opacity:0; pointer-events:none; transition:opacity 0.3s ease;
+  }
+  .modal-backdrop.active{ opacity:1; pointer-events:auto; }
+  .modal-card{
+    background:var(--paper); color:var(--ink); border:3px solid var(--ink);
+    box-shadow:8px 8px 0 var(--hotpink); padding:1.8rem 1.5rem 1.5rem;
+    max-width:300px; width:100%; text-align:center;
+    transform:scale(0.85) rotate(-3deg); opacity:0;
+    transition:transform 0.35s cubic-bezier(.2,1.4,.4,1), opacity 0.3s ease;
+  }
+  .modal-backdrop.active .modal-card{ transform:scale(1) rotate(-1.5deg); opacity:1; }
+  .modal-img{ width:min(70vw,210px); aspect-ratio:1/1; object-fit:cover; display:block; margin:0 auto 1.1rem; border:3px solid var(--ink); transform:rotate(-2deg); }
+  .modal-text{ font-size:1.05rem; font-weight:800; line-height:1.7; }
+
+
+  #reveal{
+    position:relative; z-index:4;
+    display:none;
+    padding:3.5rem 1.4rem 4rem;
+    max-width:640px; margin:0 auto;
+  }
+  #reveal.show{ display:block; animation:pageIn 0.7s ease; }
+  @keyframes pageIn{ from{ opacity:0; transform:translateY(20px);} to{ opacity:1; transform:translateY(0);} }
+
+  .ticket{
+    background:var(--paper); color:var(--ink); border:3px solid var(--ink);
+    box-shadow:8px 8px 0 var(--hotpink); padding:1.6rem 1.4rem; margin-bottom:2.4rem;
+    text-align:center; transform:rotate(-0.8deg);
+  }
+  .ticket .k1{ font-family:'Bebas Neue'; letter-spacing:3px; color:var(--straw); font-size:0.8rem; }
+  .ticket h2{ font-family:'Bebas Neue'; font-size:clamp(2.2rem,9vw,3.2rem); line-height:0.95; margin:0.3rem 0; }
+  .ticket .k2{ font-size:0.9rem; font-weight:700; }
+
+  .msg-card{
+    background:var(--paper); color:var(--ink); border:3px solid var(--ink);
+    box-shadow:8px 8px 0 var(--straw); padding:1.8rem 1.6rem; margin-bottom:2.4rem;
+    transform:rotate(0.5deg);
+  }
+  .msg-card p{ font-size:1.08rem; line-height:1.95; margin-bottom:0.9rem; }
+  .msg-card p:last-child{ margin-bottom:0; }
+  .msg-card .sig{ font-family:'Permanent Marker'; color:var(--straw); font-size:0.95rem; cursor:pointer; }
+
+
+  .corner-pic{
+    position:fixed; z-index:3; pointer-events:none;
+    width:78px; border:3px solid var(--paper);
+    box-shadow:4px 4px 0 rgba(0,0,0,0.4);
+    opacity:0.9;
+  }
+  .corner-pic.tl{ top:14px; left:14px; transform:rotate(-8deg); }
+  @media (max-width:480px){
+    .corner-pic{ width:56px; }
+  }
+
+  .stickers{ display:flex; justify-content:center; gap:0.9rem; flex-wrap:wrap; }
+  .sticker{
+    background:var(--straw); color:var(--paper); border:2px solid var(--ink);
+    padding:0.5rem 0.9rem; font-family:'Bebas Neue'; letter-spacing:1px; font-size:0.8rem;
+    transform:rotate(-4deg);
+  }
+  .sticker:nth-child(2){ background:var(--ink); transform:rotate(3deg); }
+  .sticker:nth-child(3){ background:var(--hotpink); transform:rotate(-2deg); }
+  .sticker:nth-child(4){ background:#3f7d4a; transform:rotate(4deg); }
+
+  .rain{ position:fixed; inset:0; z-index:15; pointer-events:none; overflow:hidden; }
+  .berry{ position:absolute; top:-10%; font-size:1.3rem; animation:fall linear forwards; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+  @keyframes fall{ to{ transform:translateY(120vh) rotate(380deg); } }
+
+  @media (prefers-reduced-motion: reduce){
+    .bg-spotlight, .bg-checker, h1 .glitch, h1 .glitch::before, h1 .glitch::after, .berry, h1, .eyebrow, .btn-row, .flash, #intro{ animation:none; opacity:1; }
+    .bg-spotlight{ opacity:1; } .bg-checker{ opacity:0.3; } .flash{ display:none; }
+    #reveal.show{ animation:none; }
+    .modal-card{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-checker"></div>
+<div class="bg-spotlight"></div>
+<div class="bg-noise"></div>
+<div class="flash"></div>
+<div class="rain" id="rain"></div>
+<img class="corner-pic tl" src="nana_pic.jpg" alt="">
+
+<div id="intro">
+  <div class="eyebrow">ONE NIGHT ONLY</div>
+  <h1><span class="glitch">emma</span></h1>
+  <div class="btn-row">
+    <button class="btn btn-continue" id="btnContinue">Continue</button>
+    <button class="btn btn-cancel" id="btnCancel">Cancel</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card">
+    <img class="modal-img" id="modalImg" src="nana_pic.jpg" alt="">
+    <div class="modal-text" id="modalText"></div>
+  </div>
+</div>
+
+<div id="reveal">
+
+  <div class="ticket">
+    <div class="k1">ADMIT ONE</div>
+    <h2>emma</h2>
+    <div class="k2">VIP ROW</div>
+  </div>
+
+  <div class="msg-card">
+<p>
+  كل سنة وانتي طيبة مع اني لسة عارفك قريب بس شخصيتك والvibe بتاعك رايق مع اني بتبضن من حوارات البنات بس كأني بكلم واحد فيمبوي فعلن 🌹👍🏿
+</p>
+    <p class="sig" id="sigTrigger">26/7/26 —  MW</p>
+  </div>
+
+  <div class="stickers">
+    <div class="sticker">BLACK STONES</div>
+    <div class="sticker">ROOM 707</div>
+  </div>
+
+</div>
+
+<div class="modal-backdrop" id="reactionBackdrop">
+  <div class="modal-card">
+    <img class="modal-img" src="nana_reaction.jpg" alt="">
+  </div>
+</div>
+
+<script>
+  
+  const rain = document.getElementById('rain');
+  function spawnBerry(){
+    const b = document.createElement('div');
+    b.className = 'berry';
+    b.textContent = '🍓';
+    b.style.left = Math.random()*100 + 'vw';
+    const dur = 3 + Math.random()*2.5;
+    b.style.animationDuration = dur + 's';
+    b.style.fontSize = (1 + Math.random()*1.1) + 'rem';
+    rain.appendChild(b);
+    setTimeout(() => b.remove(), dur*1000 + 200);
+  }
+  function berryBurst(n){ for(let i=0;i<n;i++) setTimeout(spawnBerry, i*40); }
+
+  // flow control
+  const intro = document.getElementById('intro');
+  const backdrop = document.getElementById('modalBackdrop');
+  const modalText = document.getElementById('modalText');
+  const modalImg = document.getElementById('modalImg');
+  const reveal = document.getElementById('reveal');
+
+  const reactions = {
+    continue: { text: '', img: 'cancel.jpg' },
+    cancel: { text: 'ماشي حاضر 👍🏿', img: 'nana_reaction.jpg' }
+  };
+
+  function startFlow(kind){
+    modalText.textContent = reactions[kind].text;
+    modalImg.src = reactions[kind].img;
+    backdrop.classList.add('active');
+    intro.classList.add('fade-out');
+
+    setTimeout(() => {
+      backdrop.classList.remove('active');
+      berryBurst(35);
+      reveal.classList.add('show');
+      reveal.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 2200);
+  }
+
+  document.getElementById('btnContinue').addEventListener('click', () => startFlow('continue'));
+  document.getElementById('btnCancel').addEventListener('click', () => startFlow('cancel'));
+
+  // reaction popup — hidden trigger on the signature
+  const reactionBackdrop = document.getElementById('reactionBackdrop');
+  document.getElementById('sigTrigger').addEventListener('click', () => {
+    reactionBackdrop.classList.add('active');
+  });
+  reactionBackdrop.addEventListener('click', (e) => {
+    if(e.target === reactionBackdrop) reactionBackdrop.classList.remove('active');
+  });
+</script>
+</body>
+</html>
